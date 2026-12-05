@@ -16,6 +16,18 @@
 #include <stdlib.h>
 #include <ddraw.h>
 #include <dsound.h>
+#ifdef DX7_SDK
+// Diablo 1.09 was compiled against DirectX 7 SDK headers (ddraw.h, dsound.h, d3dtypes.h). VC5's register
+// allocation depends on how many names were declared before a global (modulo 64), and the copies we build
+// with (August 2000) declare 4 more than the originals did (modulo 64). These 60 unused declarations make up
+// the difference until the original headers turn up.
+#define ZZDECL(p)    extern int zzdecl##p;
+#define ZZDECL4(p)   ZZDECL(p##0) ZZDECL(p##1) ZZDECL(p##2) ZZDECL(p##3)
+#define ZZDECL8(p)   ZZDECL4(p##0) ZZDECL4(p##1)
+#define ZZDECL16(p)  ZZDECL8(p##0) ZZDECL8(p##1)
+#define ZZDECL32(p)  ZZDECL16(p##0) ZZDECL16(p##1)
+ZZDECL32(1) ZZDECL16(2) ZZDECL8(3) ZZDECL4(4)
+#endif
 #include <io.h>
 #include <limits.h>
 #include <math.h>

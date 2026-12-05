@@ -9,7 +9,8 @@ original toolchain and three [libraries](#libraries).
 | md5 | `da62d5cd8bd71a0b66e6d4ef7a111233` |
 
 Without the three libraries the build still works, but differs from retail (see [Build options](#build-options)).
-Spawn and Hellfire are not byte-identical yet.
+Diablo 1.09 builds byte-identical the same way, with the DirectX 7 headers ([Diablo 1.09](#diablo-109)). Spawn and
+Hellfire are not byte-identical yet.
 
 ## Toolchain
 
@@ -104,6 +105,45 @@ with fresh builds, and `MakefileVC` reproduces the order in which 1.09b's object
 | `PE_TIMESTAMP=1` | writes 1.09b's link time (2001-05-18 23:10:56 UTC) into the header | the current time |
 | `MAP=1` | also writes a link map, `Diablo.map` (the exe is unchanged) | |
 | `PYTHON` | the python3 interpreter for `tools/render_asm.py` (default `python3`) | |
+
+## Diablo 1.09
+
+| | |
+|---|---|
+| File | `Diablo.exe`, 757,760 bytes |
+| md5 | `0d1a2b10f8b7fc1a388109bd8abf05d1` |
+
+Retail 1.09 and 1.09b differ in 26 bytes: the link time, the version resource, and the size of `DSBUFFERDESC`
+in `sound_CreateSoundBuffer` and `sound_create_primary_buffer` (0x24 bytes in the DirectX 7 `dsound.h`, 0x14 in
+VC5's). The compilers, the objects and the code are otherwise the same, so 1.09 builds with the 1.09b options plus:
+
+```
+make -f MakefileVC VERSION=109 SDK_INC_DIR=/path/to/dx7-include ...
+```
+
+`SDK_INC_DIR` must hold the DirectX 7 `dsound.h`, `ddraw.h` and `d3dtypes.h`. The Windows XP DDK has all three
+(`SDKINC2K3.CAB`, dated 2000-08-26; its `dsound.h` matches the Platform SDK November 2000 one apart from a comment):
+
+```
+cabextract -F dsound.h -F ddraw.h -F d3dtypes.h COMMON/SDKINC2K3.CAB
+```
+
+| File | md5 |
+|---|---|
+| `dsound.h` (Platform SDK November 2000, as in the riivaaja bundle's `psdk2000-11/include`) | `d57870799d68d8211245bd7e91d04999` |
+| `ddraw.h` (XP DDK) | `56959c4e90c46a7a7001e5aaabccf160` |
+| `d3dtypes.h` (XP DDK) | `decadd661f819378ffbf4f6d98d6965c` |
+| `SDKINC2K3.CAB` (XP DDK 5.1.2600) | `7fe93178bf32d045161c330bdff5468c` |
+
+Why all three matter: VC5 SP3's front end breaks register-allocation ties by a symbol index that counts every name
+declared so far (functions, parameters, variables, typedefs, enumerators), and the code it generates repeats with
+a period of 64 names. In `items.cpp`, `SpawnPremium`, `SpawnWitch` and `SpawnHealer` change code depending on how
+many names come before `premiumitem`, `witchitem` and `healitem` are declared (`stores.h`). The extra names in the
+DirectX 7 headers move those indices, so with only the new `dsound.h`, `DrawTalkPan` and `SpawnPremium` flip, and
+with all three headers, `SpawnHealer` and `M_DoWalk3` flip. With the three headers, 1.09 matches when the count is
+2, 4 or 5 names lower (modulo 64), which means Blizzard's DirectX 7 headers declared slightly fewer names than these
+copies. `VERSION=109` defines `DX7_SDK`, and `types.h` then declares 60 unused names (-4 modulo 64) after
+`dsound.h` to make up for it. Replace them if the original headers (most likely the DirectX 7.0a SDK) turn up.
 
 ## Keeping it byte-identical
 

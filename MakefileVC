@@ -179,14 +179,19 @@ ifeq ($(SPAWN),1)
 	CFLAGS += /D "SPAWN"
 endif
 
-# 1.09 (and Spawn 1.09) were compiled against the DirectX 7 dsound.h of the "Platform SDK November 2000"
-# (DSBUFFERDESC is 0x24 bytes there, 0x14 in VC5's header, as 1.09b has it). Not distributed; set
-# SDK_INC_DIR to a directory holding dsound.h from it.
+# 1.09 (and Spawn 1.09) were compiled against the DirectX 7 SDK headers (DSBUFFERDESC is 0x24 bytes in its
+# dsound.h, 0x14 in VC5's, as 1.09b has it). Not distributed; set SDK_INC_DIR to a directory holding the
+# DirectX 7 dsound.h, ddraw.h and d3dtypes.h, e.g. from the Windows XP DDK (SDKINC2K3.CAB, 2000-08-26;
+# its dsound.h matches the Platform SDK November 2000 one). All three count: the declarations they add
+# change VC5's register allocation, and DX7_SDK makes up for what still differs (types.h).
 ifeq ($(VERSION),109)
 ifeq ($(SDK_INC_DIR),)
-$(error VERSION=109 needs SDK_INC_DIR: a directory with the Platform SDK November 2000 dsound.h)
+$(error VERSION=109 needs SDK_INC_DIR: a directory with the DirectX 7 dsound.h, ddraw.h and d3dtypes.h)
 endif
-	SDK_INC = /I $(SDK_INC_DIR)
+ifeq ($(wildcard $(SDK_INC_DIR)/ddraw.h),)
+$(warning SDK_INC_DIR has no DirectX 7 ddraw.h: the build will not match 1.09)
+endif
+	SDK_INC = /I $(SDK_INC_DIR) /D "DX7_SDK"
 endif
 
 ifeq ($(MAKE_BUILD),pdb)
@@ -361,6 +366,6 @@ clean:
 	make -C DiabloUI clean
 	make -C 3rdParty/Storm clean
 	make -C 3rdParty/PKWare clean
-	$(RM) -r vc5link vc42lib vc50lib Diablo.map
+	$(RM) -r vc5link vc42lib vc50lib Diablo.map diablo.res
 
 .PHONY: clean all

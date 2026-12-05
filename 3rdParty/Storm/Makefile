@@ -47,13 +47,17 @@ all: storm.lib
 STORM_SRC=$(sort $(wildcard Source/*.cpp))
 STORM_OBJS=$(STORM_SRC:.cpp=.obj)
 
-storm.lib: $(STORM_OBJS)
-	$(CL) $^ /link /nologo /dll /subsystem:windows /machine:I386 /LIBPATH:$(VC6_LIB_DIR) /def:"Source/storm.def" /out:storm.dll
+# The DLL name the import library records, as the game's import table spells it (MakefileVC sets it per version)
+STORM_DLL ?= Storm
+
+storm.lib: $(STORM_OBJS) Source/storm.def
+	sed 's/^LIBRARY .*/LIBRARY      "$(STORM_DLL)"/' Source/storm.def > storm_gen.def
+	$(CL) $(STORM_OBJS) /link /nologo /dll /subsystem:windows /machine:I386 /LIBPATH:$(VC6_LIB_DIR) /def:"storm_gen.def" /out:storm.dll
 
 %.obj: %.cpp
 	$(CL) $(CFLAGS) /Fo$@ $<
 
 clean:
-	@$(RM) -v $(STORM_OBJS) storm.{exp,lib,dll} vc60.{idb,pch,pdb}
+	@$(RM) -v $(STORM_OBJS) storm.exp storm.lib storm.dll storm_gen.def vc60.idb vc60.pch vc60.pdb
 
 .PHONY: clean all

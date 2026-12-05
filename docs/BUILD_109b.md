@@ -100,7 +100,7 @@ with fresh builds, and `MakefileVC` reproduces the order in which 1.09b's object
 | Option | Effect | Without it |
 |---|---|---|
 | `MSVCRT_DIR` | runs the linker against VC5's `MSVCRT.DLL` | import tables and folded functions differ |
-| `SDK_LIB_DIR` | links the Platform SDK import libraries | VC5's own libraries: import tables differ |
+| `SDK_LIB_DIR` | links the Platform SDK import libraries (1.09 and 1.09b only; older versions ignore it) | VC5's own libraries: import tables differ |
 | `PKWARE_LIB` | links `IMPLODE.LIB` | links `3rdParty/PKWare` |
 | `PE_TIMESTAMP=1` | writes 1.09b's link time (2001-05-18 23:10:56 UTC) into the header | the current time |
 | `MAP=1` | also writes a link map, `Diablo.map` (the exe is unchanged) | |

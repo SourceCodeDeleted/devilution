@@ -102,7 +102,11 @@ These decide what a matching source has to look like; [MATCHING.md](MATCHING.md)
   depends on every function the linker sees, including the ones it then drops.
 - **Data layout (VC5 front end)**: `.bss` order follows a hash of the variable names, so a global's name
   decides where it lands. Initialised data is 8-aligned in this era's output; literal order follows first
-  use.
+  use. Within an object's `.bss`, the uninitialised variables come first in hash order, then the ones
+  initialised to zero in declaration order (so `= 0` and declaration order matter too). An unreferenced
+  `static` is dropped; an unreferenced global stays, so an unused variable a version had shows up as a gap
+  of unreferenced bytes. The hash is easiest to test by compiling candidate declarations and reading the
+  object's `.bss` order.
 - **`/O1` vs `/O2`**: `/O1` reorders independent stores, `/O2` keeps the source order, so 1.05 shows the
   original statement order.
 - **The Mac compiler** keeps the source order and doesn't fold identical functions, so the Mac order plus

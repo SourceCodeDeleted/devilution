@@ -16,16 +16,17 @@
 #include <stdlib.h>
 #include <ddraw.h>
 #include <dsound.h>
-#ifdef DX7_SDK
-// Diablo 1.09 was compiled against DirectX 7 SDK headers (ddraw.h, dsound.h, d3dtypes.h). VC5's register
-// allocation depends on how many names were declared before a global (modulo 64), and the copies we build
-// with (August 2000) declare 4 more than the originals did (modulo 64). These 60 unused declarations make up
-// the difference until the original headers turn up.
+// ZZDECL<n>(p): n unused declarations, named zzdecl<p>... VC5's register allocation and instruction order depend
+// on how many names were declared before the globals a function uses (modulo 64); these stand in for
+// declarations of the original headers that are not known yet.
 #define ZZDECL(p)    extern int zzdecl##p;
 #define ZZDECL4(p)   ZZDECL(p##0) ZZDECL(p##1) ZZDECL(p##2) ZZDECL(p##3)
 #define ZZDECL8(p)   ZZDECL4(p##0) ZZDECL4(p##1)
 #define ZZDECL16(p)  ZZDECL8(p##0) ZZDECL8(p##1)
 #define ZZDECL32(p)  ZZDECL16(p##0) ZZDECL16(p##1)
+#ifdef DX7_SDK
+// Diablo 1.09 was compiled against DirectX 7 SDK headers (ddraw.h, dsound.h, d3dtypes.h). The copies we build
+// with (August 2000) declare 4 more names than the originals did (modulo 64): 60 make up the difference.
 ZZDECL32(1) ZZDECL16(2) ZZDECL8(3) ZZDECL4(4)
 #endif
 #include <io.h>
@@ -57,6 +58,11 @@ ZZDECL32(1) ZZDECL16(2) ZZDECL8(3) ZZDECL4(4)
 #include "defs.h"
 #include "enums.h"
 #include "structs.h"
+#if VERSION == 108
+// 1.08's headers declared about 23 names more than ours (modulo 64; 21-25 all match) before the globals of
+// items.cpp and control.cpp (SpawnHealer, CalcPlrItemVals, DrawSpellList); which ones is unknown.
+ZZDECL16(5) ZZDECL4(6) ZZDECL(70) ZZDECL(71) ZZDECL(72)
+#endif
 
 #if (_MSC_VER >= 800) && (_MSC_VER <= 1200)
 #define USE_ASM

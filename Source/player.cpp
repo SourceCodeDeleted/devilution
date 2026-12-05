@@ -197,7 +197,9 @@ const char *ClassStrTbl[NUM_CLASSES] = {
 };
 static int sgnLFrame;
 static int sgnWFrame;
+#if VERSION != 108
 static BYTE sgnGfxFlag;
+#endif
 static int plr_aframe_size = 0;
 int myplr = 0;
 #if defined(HELLFIRE) || (VERSION > 100 && VERSION < 105)
@@ -207,11 +209,20 @@ PlayerStruct plr[MAX_PLRS] = { 0 };
 #endif
 static int plr_fframe_size = 0;
 static int plr_qframe_size = 0;
+#if VERSION == 108
+// 1.08's .bss order: initialised statics keep their declaration order, and both of these sit elsewhere in 1.09
+static BYTE sgnGfxFlag = 0;
+#endif
 BOOL deathflag = 0;
 static int plr_hframe_size = 0;
 static int plr_bframe_size = 0;
-static BYTE plr_gfx_bflag = 0;
+#if VERSION == 108
 static int plr_sframe_size = 0;
+#endif
+static BYTE plr_gfx_bflag = 0;
+#if VERSION != 108
+static int plr_sframe_size = 0;
+#endif
 int deathdelay = 0;
 static int plr_dframe_size = 0;
 /** Unused local of PM_ChangeLightOff, originally for computing light radius. */

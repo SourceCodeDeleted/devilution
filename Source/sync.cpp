@@ -5,6 +5,10 @@
  */
 #include "all.h"
 
+#if VERSION == 108
+/** unused; Hellfire's name, which VC5's name hash puts between sgnLRUScan and sgwLRU, where 1.08 has 4 unreferenced bytes */
+int sgnMonsters;
+#endif
 WORD sgwDelta[MAXMONSTERS];
 WORD sgwLRU[MAXMONSTERS];
 static int sgnLRUScan;

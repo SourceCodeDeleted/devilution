@@ -47,8 +47,14 @@ all: diabloui.lib
 DIABLOUI_SRC=diabloui.cpp
 DIABLOUI_OBJS=$(DIABLOUI_SRC:.cpp=.obj)
 
-diabloui.lib: $(DIABLOUI_OBJS) ../3rdParty/Storm/storm.lib
-	$(VC5_LINK) $^ /nologo /dll /subsystem:windows /machine:I386 /LIBPATH:$(VC5_LIB_DIR) /LIBPATH:../3rdParty/Storm diabloui.res advapi32.lib gdi32.lib shell32.lib user32.lib version.lib storm.lib /def:"diabloui.def" /out:diabloui.dll
+# The DLL name the import library records, as the game's import table spells it, and the exports the DLL of
+# that version did not have yet (MakefileVC sets both per version); the import hints depend on both
+UI_DLL ?= DiabloUI
+UI_NO_EXPORTS ?=
+
+diabloui.lib: $(DIABLOUI_OBJS) ../3rdParty/Storm/storm.lib diabloui.def
+	sed -e 's/^LIBRARY .*/LIBRARY "$(UI_DLL)"/' $(foreach e,$(UI_NO_EXPORTS),-e '/^\s*$(e)\s*$$/d') diabloui.def > diabloui_gen.def
+	$(VC5_LINK) $(DIABLOUI_OBJS) ../3rdParty/Storm/storm.lib /nologo /dll /subsystem:windows /machine:I386 /LIBPATH:$(VC5_LIB_DIR) /LIBPATH:../3rdParty/Storm diabloui.res advapi32.lib gdi32.lib shell32.lib user32.lib version.lib storm.lib /def:"diabloui_gen.def" /out:diabloui.dll
 
 # Hellfire's hellfrui.dll: an import stub with the exports Hellfire 1.01 uses (its own arguments)
 hellfrui.lib: hellfrui.obj
@@ -64,6 +70,6 @@ hellfrui.obj: hellfrui.cpp diabloui.h
 	$(CL) $(CFLAGS) /Fo$@ $<
 
 clean:
-	@$(RM) -v $(DIABLOUI_OBJS) diabloui.{exp,lib,dll} hellfrui.{obj,exp,lib,dll} vc50.{idb,pch,pdb}
+	@$(RM) -v $(DIABLOUI_OBJS) diabloui.exp diabloui.lib diabloui.dll diabloui_gen.def hellfrui.obj hellfrui.exp hellfrui.lib hellfrui.dll vc50.idb vc50.pch vc50.pdb
 
 .PHONY: clean all

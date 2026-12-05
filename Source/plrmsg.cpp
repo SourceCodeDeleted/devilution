@@ -85,32 +85,29 @@ void InitPlrMsg()
 
 static void PrintPlrMsg(DWORD x, DWORD y, DWORD width, const char *str, BYTE col)
 {
-	int line = 0;
+	DWORD line = 0;
 
 	while (*str) {
-		BYTE c;
-		int screen = nBuffWTbl[y] + x;
+		DWORD screen = nBuffWTbl[y] + x;
 		DWORD len = 0;
 		const char *sstr = str;
-		const char *endstr = sstr;
-
+		const char *endstr = str;
 		while (1) {
-			if (*sstr) {
-				c = gbFontTransTbl[(BYTE)*sstr++];
-				c = fontframe[c];
-				len += fontkern[c] + 1;
-				if (!c) // allow wordwrap on blank glyph
-					endstr = sstr;
-				else if (len >= width)
-					break;
-			} else {
+			if (!*sstr) {
 				endstr = sstr;
 				break;
 			}
+			BYTE c = gbFontTransTbl[(BYTE)*sstr++];
+			c = fontframe[c];
+			len += fontkern[c] + 1;
+			if (!c) // allow wordwrap on blank glyph
+				endstr = sstr;
+			else if (len >= width)
+				break;
 		}
 
 		while (str < endstr) {
-			c = gbFontTransTbl[(BYTE)*str++];
+			BYTE c = gbFontTransTbl[(BYTE)*str++];
 			c = fontframe[c];
 			if (c)
 				PrintChar(screen, c, col);
@@ -118,8 +115,7 @@ static void PrintPlrMsg(DWORD x, DWORD y, DWORD width, const char *str, BYTE col
 		}
 
 		y += 10;
-		line++;
-		if (line == 3)
+		if (++line == 3)
 			break;
 	}
 }

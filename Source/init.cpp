@@ -26,6 +26,11 @@ HANDLE ghsMainArchive;
 char sgszMainArchiveName[MAX_PATH];
 /** A handle to the patch_rt.mpq archive. */
 static HANDLE sghsPatchArchive;
+#if !defined(HELLFIRE) && VERSION == 108
+// 1.08: an unreferenced MAX_PATH buffer between CurrentProc and ghsMainArchive in .bss. The name is unknown; this
+// one sorts there in VC5's name hash (Hellfire's names for its archive paths, sgszHF*ArchiveName, mostly don't).
+char sgszUnknownPath[MAX_PATH];
+#endif
 #ifdef HELLFIRE
 char hellfire_mpq_path[MAX_PATH];
 char hfmonk_mpq_path[MAX_PATH];

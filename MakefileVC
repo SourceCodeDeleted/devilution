@@ -142,8 +142,12 @@ LINKFLAGS=/nologo /subsystem:windows /machine:I386 /incremental:no
 # Win32 import libraries of 1.09b: built by LIB 5.12.9049 (Rich header: Linker512 b9049 x12), from the
 # "Platform SDK November 2000" (MSDN disc 0004, January 2001). Not distributed; set SDK_LIB_DIR to a
 # directory holding kernel32.lib user32.lib gdi32.lib advapi32.lib shell32.lib version.lib from it.
+# Only 1.09 and 1.09b (Diablo and Spawn) use them: the older versions predate that SDK and link the compiler's
+# own import libraries (1.08's import hints are VC5's), so SDK_LIB_DIR is ignored for them.
 ifneq ($(SDK_LIB_DIR),)
+ifeq ($(C_VERSION)$(HELLFIRE),109)
 	LINKFLAGS += /LIBPATH:$(SDK_LIB_DIR)
+endif
 endif
 # MAP=1 also writes a link map (Diablo.map); the exe is unchanged
 ifneq ($(MAP),)
@@ -174,6 +178,22 @@ endif
 ifeq ($(HELLFIRE),1)
 	CFLAGS += /D "HELLFIRE" /D "HELLFIRE_VERSION=$(HELLFIRE_VERSION)"
 endif
+
+# How the import tables spell DiabloUI and Storm, and the DiabloUI exports that version's DLL did not have yet
+# (both change the import tables). 1.08 imports from a diabloui.dll with 32 exports, one fewer than 1.09's: the
+# hints after UiSelectProvider are one lower, which leaves UiSelectRegion or UiSetBackgroundBitmap missing
+# (neither is imported, so either one gives the same exe). Spawn 1.08 already has 1.09's DiabloUI.dll.
+UI_DLL = DiabloUI
+UI_NO_EXPORTS =
+STORM_DLL = Storm
+ifeq ($(VERSION),108)
+ifneq ($(SPAWN),1)
+	UI_DLL = diabloui
+	UI_NO_EXPORTS = UiSelectRegion
+endif
+	STORM_DLL = storm
+endif
+export UI_DLL UI_NO_EXPORTS STORM_DLL
 
 ifeq ($(SPAWN),1)
 	CFLAGS += /D "SPAWN"

@@ -1015,7 +1015,7 @@ void CheckInvPaste(int pnum, int mx, int my)
 	int j, xx, sx;
 	ItemStruct tempitem;
 	BOOL done2h;
-	int r, ig, il, gt, iv, sy, it, yy;
+	int r, ig, il, iv, sy, it, yy;
 
 	SetICursor(plr[pnum].HoldItem._iCurs + CURSOR_FIRSTITEM);
 	i = mx + (icursW >> 1);
@@ -1080,9 +1080,9 @@ void CheckInvPaste(int pnum, int mx, int my)
 	}
 
 	if (il == ILOC_UNEQUIPABLE) {
-		done = TRUE;
-		it = 0;
 		ii = r - SLOTXY_INV_FIRST;
+		it = 0;
+		done = TRUE;
 		if (plr[pnum].HoldItem._itype == ITYPE_GOLD) {
 			yy = 10 * (ii / 10);
 			xx = ii % 10;
@@ -1321,10 +1321,9 @@ void CheckInvPaste(int pnum, int mx, int my)
 			if (plr[pnum].InvGrid[yy + xx] > 0) {
 				il = plr[pnum].InvGrid[yy + xx];
 				il--;
-				gt = plr[pnum].InvList[il]._ivalue;
-				ig = plr[pnum].HoldItem._ivalue + gt;
+				ig = plr[pnum].InvList[il]._ivalue + plr[pnum].HoldItem._ivalue;
 				if (ig <= GOLD_MAX_LIMIT) {
-					plr[pnum].InvList[il]._ivalue = ig;
+					plr[pnum].InvList[il]._ivalue += plr[pnum].HoldItem._ivalue;
 					plr[pnum]._pGold += plr[pnum].HoldItem._ivalue;
 					if (ig >= GOLD_MEDIUM_LIMIT)
 						plr[pnum].InvList[il]._iCurs = ICURS_GOLD_LARGE;
@@ -1333,7 +1332,7 @@ void CheckInvPaste(int pnum, int mx, int my)
 					else
 						plr[pnum].InvList[il]._iCurs = ICURS_GOLD_MEDIUM;
 				} else {
-					ig = GOLD_MAX_LIMIT - gt;
+					ig = GOLD_MAX_LIMIT - plr[pnum].InvList[il]._ivalue;
 					plr[pnum]._pGold += ig;
 					plr[pnum].HoldItem._ivalue -= ig;
 					plr[pnum].InvList[il]._ivalue = GOLD_MAX_LIMIT;
@@ -2360,23 +2359,29 @@ BOOL CanPut(int x, int y)
 
 BOOL TryInvPut()
 {
-	int dir;
+	int dir, x, y;
 
 	if (numitems >= MAXITEMS)
 		return FALSE;
 
 	dir = GetDirection(plr[myplr]._px, plr[myplr]._py, cursmx, cursmy);
-	if (CanPut(plr[myplr]._px + offset_x[dir], plr[myplr]._py + offset_y[dir])) {
+	x = plr[myplr]._px + offset_x[dir];
+	y = plr[myplr]._py + offset_y[dir];
+	if (CanPut(x, y)) {
 		return TRUE;
 	}
 
 	dir = (dir - 1) & 7;
-	if (CanPut(plr[myplr]._px + offset_x[dir], plr[myplr]._py + offset_y[dir])) {
+	x = plr[myplr]._px + offset_x[dir];
+	y = plr[myplr]._py + offset_y[dir];
+	if (CanPut(x, y)) {
 		return TRUE;
 	}
 
 	dir = (dir + 2) & 7;
-	if (CanPut(plr[myplr]._px + offset_x[dir], plr[myplr]._py + offset_y[dir])) {
+	x = plr[myplr]._px + offset_x[dir];
+	y = plr[myplr]._py + offset_y[dir];
+	if (CanPut(x, y)) {
 		return TRUE;
 	}
 

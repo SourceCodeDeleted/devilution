@@ -54,6 +54,6 @@ pkware.lib: $(PKWARE_OBJS)
 	$(CL) $(CFLAGS) /Fo$@ $<
 
 clean:
-	@$(RM) -v $(PKWARE_OBJS) pkware.lib vc60.{idb,pch,pdb}
+	@$(RM) -v $(PKWARE_OBJS) pkware.lib vc60.idb vc60.pch vc60.pdb
 
 .PHONY: clean all

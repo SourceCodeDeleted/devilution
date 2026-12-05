@@ -58,7 +58,8 @@ typedef struct _WSIZE
 #ifdef __cplusplus
 #ifdef HELLFIRE
 static float infinity = std::numeric_limits<float>::infinity();
-#else
+#elif VERSION >= 109
+// 1.09 only: the constant (one per file in .rdata) and its copy at startup are in no earlier Diablo or Spawn
 static const unsigned long infinity_bits = 0x7F800000;
 static float sginfinity = *(const float *)&infinity_bits;
 #endif

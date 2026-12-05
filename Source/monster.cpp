@@ -5362,8 +5362,7 @@ void MAI_Lazurus(int i)
 
 void MAI_Lazhelp(int i)
 {
-	int _mx, _my;
-	volatile int md; // BUGFIX: very questionable volatile
+	int _mx, _my, md;
 	MonsterStruct *Monst;
 
 	if ((DWORD)i >= MAXMONSTERS)
@@ -5372,29 +5371,29 @@ void MAI_Lazhelp(int i)
 #else
 		app_fatal("MAI_Lazhelp: Invalid monster %d", i);
 #endif
-	if (monster[i]._mmode != MM_STAND)
-		return;
-
 	Monst = &monster[i];
-	_mx = Monst->_mx;
-	_my = Monst->_my;
-	md = M_GetDir(i);
 
-	if (dFlags[_mx][_my] & BFLAG_VISIBLE) {
-		if (gbMaxPlayers == 1) {
-			if (quests[Q_BETRAYER]._qvar1 <= 5) {
-				Monst->_mgoal = MGOAL_INQUIRING;
+	if (Monst->_mmode == MM_STAND) {
+		_mx = Monst->_mx;
+		_my = Monst->_my;
+		md = M_GetDir(i);
+		if (dFlags[_mx][_my] & BFLAG_VISIBLE) {
+			if (gbMaxPlayers == 1) {
+				if (quests[Q_BETRAYER]._qvar1 <= 5) {
+					Monst->_mgoal = MGOAL_INQUIRING;
+				} else {
+					Monst->_mgoal = MGOAL_NORMAL;
+					Monst->mtalkmsg = 0;
+				}
 			} else {
 				Monst->_mgoal = MGOAL_NORMAL;
-				Monst->mtalkmsg = 0;
 			}
-		} else
-			Monst->_mgoal = MGOAL_NORMAL;
+		}
+		if (Monst->_mgoal == MGOAL_NORMAL)
+			MAI_Succ(i);
+		monster[i]._mdir = md;
 	}
-	if (Monst->_mgoal == MGOAL_NORMAL)
-		MAI_Succ(i);
-	Monst->_mdir = md;
-	if (monster[i]._mmode == MM_STAND)
+	if (Monst->_mmode == MM_STAND)
 		Monst->_mAnimData = Monst->MType->Anims[MA_STAND].Data[md];
 }
 
